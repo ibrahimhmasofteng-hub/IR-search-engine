@@ -44,9 +44,9 @@ representation interface, index persistence
 
 - [x] T006 Implement `src/ir_core/datasets.py`: load/stream documents, queries, and `load_qrels()`; enforce ALLOWED_DATASETS and **reject `antique`** with a clear error (data-model: Dataset rules)
 - [x] T007 Implement `src/ir_core/preprocessing.py`: single `preprocess()` (normalize → tokenize → stopword removal → stem, lemmatize option) applied to BOTH docs and queries (FR-001/FR-004, Constitution V)
-- [ ] T008 [P] Define `src/ir_core/representations/base.py`: `Representation` protocol (`build`/`load`/`search`) + `Hit` dataclass (contracts/ir_core-interfaces.md)
-- [ ] T009 Implement `src/ir_core/indexing.py`: `build_index`/`index_status`/`load_index` dispatch + `artifacts/<dataset_id>/<method>/` persistence layout (FR-003)
-- [ ] T010 [P] Unit test preprocessing query/document symmetry in `tests/unit/test_preprocessing.py` (empty/stopword-only → `[]`)
+- [x] T008 [P] Define `src/ir_core/representations/base.py`: `Representation` protocol (`build`/`load`/`search`) + `Hit` dataclass (contracts/ir_core-interfaces.md)
+- [x] T009 Implement `src/ir_core/indexing.py`: `build_index`/`index_status`/`load_index` dispatch + `artifacts/<dataset_id>/<method>/` persistence layout (FR-003)
+- [x] T010 [P] Unit test preprocessing query/document symmetry in `tests/unit/test_preprocessing.py` (empty/stopword-only → `[]`)
 
 **Checkpoint**: Data + preprocessing + index scaffold ready — user stories can begin
 
