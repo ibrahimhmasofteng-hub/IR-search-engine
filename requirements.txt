@@ -1,0 +1,39 @@
+# IR Search Engine — dependencies (Python 3.12, CPU-only, no GPU)
+# Exact pinned versions: these are the versions that actually resolved and were
+# verified to import together, so a fresh clone reproduces our environment
+# (Constitution I — reproducible). Install:  pip install -r requirements.txt
+
+# --- Data ---
+ir_datasets==0.6.1            # programmatic BEIR dataset load + local cache
+
+# --- Text preprocessing ---
+nltk==3.9.4                   # stopwords, stemming, lemmatization (WordNet)
+pyspellchecker==0.9.0         # spelling correction (query refinement)
+
+# --- Numerics ---
+numpy==2.4.6
+scipy==1.18.0                 # sparse matrices for TF-IDF
+
+# --- Representations / retrieval ---
+scikit-learn==1.9.0           # TF-IDF / VSM + cosine similarity
+rank-bm25==0.2.2              # BM25 (tunable k1, b)
+sentence-transformers==5.6.0  # BERT-family embeddings (CPU)
+torch==2.12.1                 # CPU build (no CUDA) — backs sentence-transformers
+transformers==5.12.1
+faiss-cpu==1.14.3             # vector similarity search
+
+# --- Services (SOA) ---
+fastapi==0.138.0              # thin service + gateway layer
+uvicorn==0.49.0               # ASGI server
+httpx==0.28.1                 # gateway -> service HTTP calls
+
+# --- UI ---
+streamlit==1.58.0             # dashboard
+
+# --- Evaluation / notebook ---
+matplotlib==3.11.0            # charts in evaluation notebook
+jupyter==1.1.1                # run notebooks/evaluation.ipynb
+ipykernel==7.3.0              # notebook kernel
+
+# --- Testing ---
+pytest==9.1.1

@@ -1,0 +1,32 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# --- Virtual environment ---
+.venv/
+venv/
+env/
+
+# --- Data & build artifacts (regenerable, large — never commit) ---
+# Keep the folders (via .gitkeep) but ignore their contents.
+data/*
+!data/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- NLTK downloaded corpora (regenerable via nltk_setup) ---
+nltk_data/
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

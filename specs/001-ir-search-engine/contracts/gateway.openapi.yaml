@@ -1,0 +1,239 @@
+openapi: 3.0.3
+info:
+  title: IR Search Engine — API Gateway
+  version: 1.0.0
+  description: >
+    REST/JSON surface for the Service-Oriented IR search engine (FR-008). The gateway
+    orchestrates the preprocessing, indexing, retrieval, refinement, and evaluation
+    services, each of which wraps the pure ir_core library. Backing services expose the
+    same component shapes and can be called independently.
+
+servers:
+  - url: http://localhost:8000
+    description: API gateway (local)
+
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /datasets:
+    get:
+      summary: List allowed datasets and their status
+      responses:
+        "200":
+          description: Available datasets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    dataset_id: { type: string, example: beir/nfcorpus/test }
+                    doc_count: { type: integer, example: 3633 }
+                    indexes_built:
+                      type: array
+                      items: { $ref: "#/components/schemas/Method" }
+
+  /index/build:
+    post:
+      summary: Build (and persist) an index for a dataset + method
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dataset_id, method]
+              properties:
+                dataset_id: { type: string, example: beir/nfcorpus/test }
+                method: { $ref: "#/components/schemas/Method" }
+                params: { $ref: "#/components/schemas/MethodParams" }
+      responses:
+        "202":
+          description: Build started/completed (may be a long offline job for large datasets)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dataset_id: { type: string }
+                  method: { $ref: "#/components/schemas/Method" }
+                  status: { type: string, enum: [building, built] }
+        "422":
+          $ref: "#/components/responses/DatasetNotAllowed"
+
+  /search:
+    post:
+      summary: Run a query and return ranked documents
+      description: >
+        Core search flow (FR-001,004,005,006). Optionally refines the query first, then
+        retrieves with the chosen method/params.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchRequest" }
+      responses:
+        "200":
+          description: Ranked results
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RetrievalResult" }
+        "400":
+          $ref: "#/components/responses/EmptyQuery"
+        "409":
+          $ref: "#/components/responses/IndexNotBuilt"
+
+  /refine:
+    post:
+      summary: Refine a query without retrieving (independently testable — FR-005)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string }
+                use_synonyms: { type: boolean, default: false }
+                use_spellcheck: { type: boolean, default: false }
+                use_history: { type: boolean, default: false }
+                session_id: { type: string, nullable: true }
+      responses:
+        "200":
+          description: Refined query
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  original: { type: string }
+                  refined: { type: string }
+                  applied:
+                    type: array
+                    items: { type: string, enum: [synonyms, spellcheck, history] }
+
+  /evaluate:
+    post:
+      summary: Evaluate a representation over ALL qrels queries (FR-007)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dataset_id, method]
+              properties:
+                dataset_id: { type: string }
+                method: { $ref: "#/components/schemas/Method" }
+                params: { $ref: "#/components/schemas/MethodParams" }
+                phase: { type: string, enum: [before_extras, after_extras], default: before_extras }
+      responses:
+        "200":
+          description: Evaluation report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EvaluationReport" }
+
+components:
+  schemas:
+    Method:
+      type: string
+      enum: [tfidf, bm25, embeddings, hybrid_serial, hybrid_parallel]
+
+    MethodParams:
+      type: object
+      description: Method-specific parameters; unused fields ignored.
+      properties:
+        k1: { type: number, example: 1.5, description: BM25 term-frequency saturation }
+        b: { type: number, example: 0.75, description: BM25 length normalization }
+        model_name: { type: string, example: all-MiniLM-L6-v2 }
+        rrf_k: { type: integer, example: 60, description: Reciprocal Rank Fusion constant }
+        shortlist_size: { type: integer, example: 100, description: serial hybrid shortlist }
+        top_k: { type: integer, example: 10, description: number of hits to return }
+
+    SearchRequest:
+      type: object
+      required: [dataset_id, query, method]
+      properties:
+        dataset_id: { type: string, example: beir/nfcorpus/test }
+        query: { type: string, example: "treatment for high cholesterol" }
+        method: { $ref: "#/components/schemas/Method" }
+        params: { $ref: "#/components/schemas/MethodParams" }
+        refine:
+          type: object
+          description: Optional query refinement toggles (FR-005)
+          properties:
+            use_synonyms: { type: boolean, default: false }
+            use_spellcheck: { type: boolean, default: false }
+            use_history: { type: boolean, default: false }
+        session_id: { type: string, nullable: true }
+
+    Hit:
+      type: object
+      properties:
+        doc_id: { type: string }
+        score: { type: number }
+        rank: { type: integer }
+        text_snippet: { type: string }
+
+    RetrievalResult:
+      type: object
+      properties:
+        dataset_id: { type: string }
+        method: { $ref: "#/components/schemas/Method" }
+        query: { type: string }
+        refined_query: { type: string, nullable: true }
+        hits:
+          type: array
+          items: { $ref: "#/components/schemas/Hit" }
+
+    EvaluationReport:
+      type: object
+      properties:
+        dataset_id: { type: string }
+        method: { $ref: "#/components/schemas/Method" }
+        phase: { type: string, enum: [before_extras, after_extras] }
+        evaluated_query_count: { type: integer, description: "printed — count of qrels queries scored" }
+        map: { type: number }
+        recall: { type: number }
+        p_at_10: { type: number }
+        ndcg: { type: number }
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }
+
+  responses:
+    EmptyQuery:
+      description: Query was empty or contained only stopwords/punctuation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: "Query is empty after preprocessing", code: empty_query }
+    IndexNotBuilt:
+      description: Requested method has no built index for this dataset
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: "Build the index first", code: index_not_built }
+    DatasetNotAllowed:
+      description: Dataset is not permitted (e.g. antique is banned)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: "Dataset not allowed", code: dataset_not_allowed }
