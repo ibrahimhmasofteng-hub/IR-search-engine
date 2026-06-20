@@ -62,15 +62,15 @@ sample query, confirm an on-topic ranked list; re-running yields identical order
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Unit test ranking determinism + descending-score ordering in `tests/unit/test_retrieval.py`
+- [x] T011 [P] [US1] Unit test ranking determinism + descending-score ordering in `tests/unit/test_retrieval.py`
 
 ### Implementation for User Story 1
 
 - [x] T012 [P] [US1] TF-IDF/VSM representation in `src/ir_core/representations/tfidf.py` (TfidfVectorizer reusing `preprocess`, persist sparse matrix, cosine-similarity search) (FR-002a, FR-006)
 - [x] T013 [P] [US1] BM25 representation in `src/ir_core/representations/bm25.py` (rank_bm25, adjustable k1/b, persist state) (FR-002c, FR-006)
 - [x] T014 [US1] Retrieval orchestration in `src/ir_core/retrieval.py`: preprocess query → `representation.search` → ranked `Hit`s; raise `IndexNotBuilt` when absent (depends on T012, T013)
-- [ ] T015 [US1] Empty/stopword-only query → empty result handling in `src/ir_core/retrieval.py` (edge case)
-- [ ] T016 [US1] CLI demo: `python -m ir_core.indexing --dataset <id> --method <m>` build + simple query runner printing ranked hits
+- [x] T015 [US1] Empty/stopword-only query → empty result handling in `src/ir_core/retrieval.py` (edge case)
+- [x] T016 [US1] CLI demo: `python -m ir_core.cli build/search` build + query runner printing ranked hits
 
 **Checkpoint**: A complete working search engine on the dev dataset (MVP) — US1 testable alone
 
