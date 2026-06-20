@@ -1,1 +1,1 @@
-"""Document/query representations: TF-IDF/VSM, BM25, embeddings, and hybrid."""
+from . import tfidf  # noqa: F401  (import registers the method)

@@ -66,7 +66,7 @@ sample query, confirm an on-topic ranked list; re-running yields identical order
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] TF-IDF/VSM representation in `src/ir_core/representations/tfidf.py` (TfidfVectorizer reusing `preprocess`, persist sparse matrix, cosine-similarity search) (FR-002a, FR-006)
+- [x] T012 [P] [US1] TF-IDF/VSM representation in `src/ir_core/representations/tfidf.py` (TfidfVectorizer reusing `preprocess`, persist sparse matrix, cosine-similarity search) (FR-002a, FR-006)
 - [ ] T013 [P] [US1] BM25 representation in `src/ir_core/representations/bm25.py` (rank_bm25, adjustable k1/b, persist state) (FR-002c, FR-006)
 - [ ] T014 [US1] Retrieval orchestration in `src/ir_core/retrieval.py`: preprocess query → `representation.search` → ranked `Hit`s; raise `IndexNotBuilt` when absent (depends on T012, T013)
 - [ ] T015 [US1] Empty/stopword-only query → empty result handling in `src/ir_core/retrieval.py` (edge case)
