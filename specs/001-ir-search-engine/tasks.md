@@ -30,8 +30,8 @@ implementation and testing. Priorities: US1 (P1), US2 (P1), US3 (P2), US4 (P2), 
 - [x] T001 Create project structure (`src/ir_core/representations/`, `src/services/`, `src/ui/`, `notebooks/`, `tests/unit/`, `tests/services/`, `data/`, `artifacts/`) per plan.md
 - [x] T002 Create `requirements.txt` with pinned deps (ir_datasets, scikit-learn, rank_bm25, sentence-transformers, faiss-cpu, fastapi, uvicorn, httpx, streamlit, numpy, scipy, nltk, pyspellchecker, matplotlib, pytest) and `pip install -r requirements.txt`
 - [x] T003 [P] Add `.gitignore` (`.venv/`, `data/`, `artifacts/`, `__pycache__/`, `.ipynb_checkpoints/`)
-- [ ] T004 [P] Create `src/ir_core/config.py` (DATASET_ID dev/prod, ALLOWED_DATASETS, artifact paths, default params k1/b/rrf_k/top_k, fixed RANDOM_SEED)
-- [ ] T005 [P] Create `src/ir_core/nltk_setup.py` to bootstrap NLTK resources (stopwords, punkt, wordnet)
+- [x] T004 [P] Create `src/ir_core/config.py` (DATASET_ID dev/prod, ALLOWED_DATASETS, artifact paths, default params k1/b/rrf_k/top_k, fixed RANDOM_SEED)
+- [x] T005 [P] Create `src/ir_core/nltk_setup.py` to bootstrap NLTK resources (stopwords, punkt, wordnet)
 
 ---
 
