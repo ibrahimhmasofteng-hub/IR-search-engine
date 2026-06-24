@@ -1,4 +1,8 @@
+from dataclasses import dataclass
 from math import log2
+
+from . import config, datasets
+from .retrieval import retrieve
 
 
 def precision_at_k(ranked, relevant, k=10):
@@ -48,3 +52,43 @@ def ndcg(ranked, grades, k=None):
     if ideal_dcg == 0:
         return 0.0
     return _dcg(gains) / ideal_dcg
+
+
+@dataclass
+class EvaluationReport:
+    dataset_id: str
+    method: str
+    evaluated_query_count: int
+    map: float
+    recall: float
+    p_at_10: float
+    ndcg: float
+
+
+def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100):
+    qrels = datasets.load_qrels(dataset_id)
+    queries = dict(datasets.iter_queries(dataset_id))
+
+    ap_sum = recall_sum = p_sum = ndcg_sum = 0.0
+    count = 0
+    for query_id, grades in qrels.items():
+        text = queries.get(query_id)
+        relevant = {doc_id for doc_id, grade in grades.items() if grade > 0}
+        if text is None or not relevant:
+            continue
+
+        ranked = [hit.doc_id for hit in retrieve(text, method, dataset_id, depth)]
+        ap_sum += average_precision(ranked, relevant)
+        recall_sum += recall(ranked, relevant)
+        p_sum += precision_at_k(ranked, relevant, k=10)
+        ndcg_sum += ndcg(ranked, grades, k=10)
+        count += 1
+
+    print(f"Evaluated {count} queries on {dataset_id} [{method}]")
+    return EvaluationReport(
+        dataset_id, method, count,
+        map=ap_sum / count,
+        recall=recall_sum / count,
+        p_at_10=p_sum / count,
+        ndcg=ndcg_sum / count,
+    )

@@ -87,14 +87,14 @@ notebook renders comparison charts.
 
 ### Tests for User Story 2
 
-- [ ] T017 [P] [US2] Unit tests for metric correctness (MAP, Recall, P@10, nDCG) on hand-computed toy data in `tests/unit/test_evaluation.py`
+- [x] T017 [P] [US2] Unit tests for metric correctness (MAP, Recall, P@10, nDCG) on hand-computed toy data in `tests/unit/test_evaluation.py`
 
 ### Implementation for User Story 2
 
 - [x] T018 [US2] Implement metrics in `src/ir_core/evaluation.py`: `precision_at_k`, `recall`, `average_precision`, `ndcg` (FR-007)
-- [ ] T019 [US2] Implement `evaluate(dataset_id, method, params)` over **ALL** qrels queries, print `evaluated_query_count`, return `EvaluationReport` (FR-007, Constitution III; depends on T014, T018)
-- [ ] T020 [US2] CLI `python -m ir_core.evaluation --dataset <id> --method all` printing per-method metrics + query count
-- [ ] T021 [US2] Create `notebooks/evaluation.ipynb`: run all methods, bar charts comparing MAP/Recall/P@10/nDCG, print query count
+- [x] T019 [US2] Implement `evaluate(dataset_id, method, depth)` over **ALL** qrels queries, print `evaluated_query_count`, return `EvaluationReport` (FR-007, Constitution III; depends on T014, T018)
+- [x] T020 [US2] CLI `python -m ir_core.cli eval --method all` printing per-method metrics + query count
+- [ ] T021 [US2] Create `notebooks/evaluation.ipynb`: run all methods, bar charts comparing MAP/Recall/P@10/nDCG, print query count (removed for now — rebuild later)
 
 **Checkpoint**: Every representation is measurable and comparable — US2 testable alone
 

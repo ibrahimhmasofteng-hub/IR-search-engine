@@ -1,7 +1,10 @@
 import argparse
 
 from . import config, datasets, indexing
+from .evaluation import evaluate
 from .retrieval import retrieve
+
+ALL_METHODS = ["tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel"]
 
 
 def _build(args):
@@ -20,6 +23,19 @@ def _search(args):
         print(f"{h.rank:>2}  {h.score:7.3f}  {h.doc_id}  {texts.get(h.doc_id, '')[:80]}")
 
 
+def _eval(args):
+    if args.method == "all":
+        methods = [m for m in ALL_METHODS if indexing.index_status(args.dataset, m) == "built"]
+    else:
+        methods = [args.method]
+
+    reports = [evaluate(args.dataset, m, args.depth) for m in methods]
+    print()
+    print(f"{'method':16} {'MAP':>8} {'Recall':>8} {'P@10':>8} {'nDCG':>8}")
+    for r in reports:
+        print(f"{r.method:16} {r.map:8.4f} {r.recall:8.4f} {r.p_at_10:8.4f} {r.ndcg:8.4f}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="IR search engine")
     parser.add_argument("--dataset", default=config.DATASET_ID)
@@ -34,6 +50,11 @@ def main():
     search.add_argument("--method", default="bm25")
     search.add_argument("--top-k", type=int, default=config.TOP_K)
     search.set_defaults(func=_search)
+
+    ev = sub.add_parser("eval", help="evaluate methods over all qrels")
+    ev.add_argument("--method", default="all")
+    ev.add_argument("--depth", type=int, default=100)
+    ev.set_defaults(func=_eval)
 
     args = parser.parse_args()
     args.func(args)
