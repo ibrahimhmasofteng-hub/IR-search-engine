@@ -94,7 +94,7 @@ notebook renders comparison charts.
 - [x] T018 [US2] Implement metrics in `src/ir_core/evaluation.py`: `precision_at_k`, `recall`, `average_precision`, `ndcg` (FR-007)
 - [x] T019 [US2] Implement `evaluate(dataset_id, method, depth)` over **ALL** qrels queries, print `evaluated_query_count`, return `EvaluationReport` (FR-007, Constitution III; depends on T014, T018)
 - [x] T020 [US2] CLI `python -m ir_core.cli eval --method all` printing per-method metrics + query count
-- [ ] T021 [US2] Create `notebooks/evaluation.ipynb`: run all methods, bar charts comparing MAP/Recall/P@10/nDCG, print query count (removed for now — rebuild later)
+- [x] T021 [US2] Create evaluation visualization/reporting: FastAPI + Streamlit dashboard runs current methods, bar charts comparing MAP/Recall/P@10/nDCG, print query count (dashboard/API used instead of notebook for now)
 
 **Checkpoint**: Every representation is measurable and comparable — US2 testable alone
 
@@ -163,8 +163,8 @@ all + gateway and complete a query-to-results flow in the UI.
 - [ ] T033 [P] [US5] Indexing service in `src/services/indexing_service.py` (`POST /index/build`, `GET /index/status`)
 - [ ] T034 [P] [US5] Retrieval service in `src/services/retrieval_service.py` (`POST /retrieve`)
 - [ ] T035 [P] [US5] Refinement service in `src/services/refinement_service.py` (`POST /refine`)
-- [ ] T036 [P] [US5] Evaluation service in `src/services/evaluation_service.py` (`POST /evaluate`)
-- [ ] T037 [US5] API gateway in `src/services/gateway.py` (`/search`, `/evaluate`, `/datasets`, `/index/build`, `/health`) per contracts/gateway.openapi.yaml (FR-008; depends on T032–T036)
+- [x] T036 [P] [US5] Evaluation service in `src/services/evaluation_service.py` (`POST /evaluate`)
+- [x] T037 [US5] API gateway in `src/services/gateway.py` (`/search`, `/evaluate`, `/datasets`, `/index/build`, `/health`) per contracts/gateway.openapi.yaml (FR-008; depends on T032–T036)
 - [ ] T038 [US5] Streamlit dashboard in `src/ui/app.py`: dataset picker, query box, ranked results, BM25 sliders, hybrid-mode selector, basic vs basic+extra toggle (FR-009; depends on T037)
 - [ ] T039 [P] [US5] Architecture diagram in `docs/architecture.md` (or image) for the report (FR-008)
 
