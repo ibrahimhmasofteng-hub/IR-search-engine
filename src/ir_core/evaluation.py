@@ -63,9 +63,10 @@ class EvaluationReport:
     recall: float
     p_at_10: float
     ndcg: float
+    phase: str = "before_extras"
 
 
-def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100):
+def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100, *, phase="before_extras", params=None):
     qrels = datasets.load_qrels(dataset_id)
     queries = dict(datasets.iter_queries(dataset_id))
 
@@ -77,18 +78,19 @@ def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100):
         if text is None or not relevant:
             continue
 
-        ranked = [hit.doc_id for hit in retrieve(text, method, dataset_id, depth)]
+        ranked = [hit.doc_id for hit in retrieve(text, method, dataset_id, depth, params=params)]
         ap_sum += average_precision(ranked, relevant)
         recall_sum += recall(ranked, relevant)
         p_sum += precision_at_k(ranked, relevant, k=10)
         ndcg_sum += ndcg(ranked, grades, k=10)
         count += 1
 
-    print(f"Evaluated {count} queries on {dataset_id} [{method}]")
+    print(f"Evaluated {count} queries on {dataset_id} [{method}] (phase={phase})")
     return EvaluationReport(
         dataset_id, method, count,
         map=ap_sum / count,
         recall=recall_sum / count,
         p_at_10=p_sum / count,
         ndcg=ndcg_sum / count,
+        phase=phase,
     )

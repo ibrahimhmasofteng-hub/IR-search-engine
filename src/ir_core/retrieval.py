@@ -1,4 +1,5 @@
 from . import config, indexing, representations  # noqa: F401  (registers methods)
+from .query_refinement import refine
 
 _loaded = {}
 
@@ -14,9 +15,24 @@ def _get(dataset_id, method):
     return _loaded[key]
 
 
-def retrieve(query, method="bm25", dataset_id=config.DATASET_ID, top_k=config.TOP_K, params=None):
+def retrieve(query, method="bm25", dataset_id=config.DATASET_ID, top_k=config.TOP_K, params=None, history=None):
     rep = _get(dataset_id, method)
     _apply_params(rep, params)
+
+    p = params or {}
+    use_synonyms = p.get("use_synonyms", config.USE_SYNONYMS)
+    use_spellcheck = p.get("use_spellcheck", config.USE_SPELLCHECK)
+    use_history = p.get("use_history", config.USE_HISTORY)
+    if use_synonyms or use_spellcheck or use_history:
+        result = refine(
+            query,
+            use_synonyms=use_synonyms,
+            use_spellcheck=use_spellcheck,
+            use_history=use_history,
+            history=history,
+        )
+        query = result.refined
+
     return rep.search(query, top_k)
 
 

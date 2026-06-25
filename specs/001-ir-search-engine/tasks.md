@@ -133,13 +133,13 @@ history weighting), with before/after-extras evaluation.
 
 ### Tests for User Story 4
 
-- [ ] T027 [P] [US4] Unit test refinement toggles (all-off = unchanged; each component independently) in `tests/unit/test_refinement.py`
+- [x] T027 [P] [US4] Unit test refinement toggles (all-off = unchanged; each component independently) in `tests/unit/test_refinement.py`
 
 ### Implementation for User Story 4
 
-- [ ] T028 [P] [US4] Implement `src/ir_core/query_refinement.py`: WordNet synonym expansion, spell correction (pyspellchecker), session history weighting — each independently toggleable, all-off passthrough (FR-005, Constitution VII)
-- [ ] T029 [US4] Integrate optional refinement into `src/ir_core/retrieval.py` (applied before representation search; depends on T028, T014)
-- [ ] T030 [US4] Add `phase` (before_extras/after_extras) to `evaluate()` and report both in `notebooks/evaluation.ipynb` (FR-007)
+- [x] T028 [P] [US4] Implement `src/ir_core/query_refinement.py`: WordNet synonym expansion, spell correction (pyspellchecker), session history weighting — each independently toggleable, all-off passthrough (FR-005, Constitution VII)
+- [x] T029 [US4] Integrate optional refinement into `src/ir_core/retrieval.py` (applied before representation search; depends on T028, T014)
+- [x] T030 [US4] Add `phase` (before_extras/after_extras) to `evaluate()` and report both in `notebooks/evaluation.ipynb` (FR-007)
 
 **Checkpoint**: Refinement on/off comparison works end-to-end — US4 testable alone
 
