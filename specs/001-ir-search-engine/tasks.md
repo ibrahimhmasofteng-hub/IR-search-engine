@@ -110,11 +110,11 @@ serial↔parallel (strategy/results change).
 
 ### Tests for User Story 3
 
-- [ ] T022 [P] [US3] Unit test RRF fusion + serial re-rank ordering in `tests/unit/test_hybrid.py`
+- [x] T022 [P] [US3] Unit test RRF fusion + serial re-rank ordering in `tests/unit/test_hybrid.py`
 
 ### Implementation for User Story 3
 
-- [ ] T023 [P] [US3] Embeddings representation in `src/ir_core/representations/embeddings.py` (sentence-transformers MiniLM on CPU, persist vectors, FAISS index, query encoded with SAME model) (FR-002b, Constitution V)
+- [x] T023 [P] [US3] Embeddings representation in `src/ir_core/representations/embeddings.py` (sentence-transformers MiniLM on CPU, persist vectors, FAISS index, query encoded with SAME model) (FR-002b, Constitution V)
 - [ ] T024 [US3] Hybrid **serial** (BM25 shortlist → embedding re-rank) in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
 - [ ] T025 [US3] Hybrid **parallel** RRF fusion in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
 - [ ] T026 [US3] Surface tunable params (k1, b, rrf_k, shortlist_size, top_k, hybrid mode) through `src/ir_core/retrieval.py` + `config.py` (FR-002, FR-009)
