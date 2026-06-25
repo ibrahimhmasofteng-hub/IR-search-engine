@@ -9,7 +9,6 @@ from ir_core.retrieval import retrieve
 
 
 ALL_METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
-CURRENT_METHODS = ALL_METHODS
 
 app = FastAPI(title="IR Search Engine API Gateway")
 
@@ -60,7 +59,7 @@ def list_datasets():
             count = None
         built = [
             method
-            for method in CURRENT_METHODS
+            for method in ALL_METHODS
             if indexing.index_status(dataset_id, method) == "built"
         ]
         items.append(
@@ -75,7 +74,7 @@ def list_datasets():
 
 @app.post("/index/build")
 def build_index(request: BuildIndexRequest):
-    _validate_current_method(request.method)
+    _validate_method(request.method)
     try:
         config.validate_dataset(request.dataset_id)
         indexing.build_index(request.dataset_id, request.method)
@@ -90,50 +89,45 @@ def build_index(request: BuildIndexRequest):
 
 @app.post("/search")
 def search(request: SearchRequest):
-    _validate_current_method(request.method)
+    _validate_method(request.method)
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query is empty")
 
-    params = dict(request.params or {})
-    if request.refine:
-        params["use_synonyms"] = request.refine.use_synonyms
-        params["use_spellcheck"] = request.refine.use_spellcheck
-        params["use_history"] = request.refine.use_history
-
+    query = request.query
+    refined_query = None
     history = None
-    if request.session_id and request.refine and request.refine.use_history:
-        history = _session_history.get(request.session_id, [])
+    if request.refine:
+        want_history = request.session_id and request.refine.use_history
+        if want_history:
+            history = _session_history.get(request.session_id, [])
+        if request.refine.use_synonyms or request.refine.use_spellcheck or request.refine.use_history:
+            from ir_core.query_refinement import refine as _refine
+            refined_query = _refine(
+                query,
+                use_synonyms=request.refine.use_synonyms,
+                use_spellcheck=request.refine.use_spellcheck,
+                use_history=request.refine.use_history,
+                history=history,
+            ).refined
+            query = refined_query
 
     try:
         hits = retrieve(
-            request.query,
+            query,
             method=request.method,
             dataset_id=request.dataset_id,
             top_k=request.top_k,
-            params=params or None,
-            history=history,
+            params=request.params,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    refined_query = None
-    if request.refine and (request.refine.use_synonyms or request.refine.use_spellcheck or request.refine.use_history):
-        from ir_core.query_refinement import refine as _refine
-        result = _refine(
-            request.query,
-            use_synonyms=request.refine.use_synonyms,
-            use_spellcheck=request.refine.use_spellcheck,
-            use_history=request.refine.use_history,
-            history=history,
-        )
-        refined_query = result.refined
-
-    if request.session_id and request.refine and request.refine.use_history:
+    if request.refine and request.session_id and request.refine.use_history:
         _session_history.setdefault(request.session_id, []).append(request.query)
 
-    texts = dict(datasets.iter_docs(request.dataset_id))
+    texts = datasets.get_docs(request.dataset_id, {hit.doc_id for hit in hits})
     return {
         "dataset_id": request.dataset_id,
         "method": request.method,
@@ -153,7 +147,7 @@ def search(request: SearchRequest):
 
 @app.post("/evaluate")
 def evaluate_method(request: EvaluationRequest):
-    _validate_current_method(request.method)
+    _validate_method(request.method)
     try:
         report = evaluate(
             request.dataset_id,
@@ -178,10 +172,10 @@ def evaluate_method(request: EvaluationRequest):
     }
 
 
-def _validate_current_method(method: str) -> None:
-    if method not in CURRENT_METHODS:
-        available = ", ".join(CURRENT_METHODS)
+def _validate_method(method: str) -> None:
+    if method not in ALL_METHODS:
+        available = ", ".join(ALL_METHODS)
         raise HTTPException(
             status_code=422,
-            detail=f"Method '{method}' is not implemented yet. Available now: {available}.",
+            detail=f"Unknown method '{method}'. Available: {available}.",
         )

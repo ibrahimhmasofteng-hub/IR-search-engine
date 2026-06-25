@@ -39,7 +39,7 @@ class Embeddings(Representation):
 
         self.doc_ids = doc_ids
         self.index = index
-        self._save(dataset_id, vectors)
+        self._save(dataset_id)
 
     def load(self, dataset_id=config.DATASET_ID):
         path = config.artifact_path(dataset_id, self.name)
@@ -77,16 +77,15 @@ class Embeddings(Representation):
             hits.append(Hit(self.doc_ids[int(index)], float(score), rank))
         return hits
 
-    def _save(self, dataset_id, vectors):
+    def _save(self, dataset_id):
         path = config.artifact_path(dataset_id, self.name)
         path.mkdir(parents=True, exist_ok=True)
 
-        np.save(path / "vectors.npy", vectors)
         joblib.dump(
             {
                 "doc_ids": self.doc_ids,
                 "model_name": self.model_name,
-                "dimension": int(vectors.shape[1]),
+                "dimension": int(self.index.d),
             },
             path / "metadata.joblib",
         )

@@ -18,7 +18,7 @@ class FakeModel:
 
 class FakeIndex:
     def __init__(self, dimension):
-        self.dimension = dimension
+        self.d = dimension
         self.vectors = None
 
     def add(self, vectors):
@@ -60,7 +60,6 @@ def test_embeddings_build_persists_vectors_and_searches_with_same_model(tmp_path
 
     hits = rep.search("alpha query", top_k=2)
 
-    assert (tmp_path / "toy" / "embeddings" / "vectors.npy").exists()
     assert (tmp_path / "toy" / "embeddings" / "metadata.joblib").exists()
     assert [hit.doc_id for hit in hits] == ["D1", "D2"]
     assert [hit.rank for hit in hits] == [1, 2]

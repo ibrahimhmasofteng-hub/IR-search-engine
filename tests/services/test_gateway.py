@@ -39,7 +39,7 @@ def test_search_returns_gateway_shape(monkeypatch):
         "retrieve",
         lambda query, method, dataset_id, top_k, params=None, history=None: [DummyHit("D1", 1.0, 1)],
     )
-    monkeypatch.setattr(gateway.datasets, "iter_docs", lambda dataset_id: [("D1", "sample text")])
+    monkeypatch.setattr(gateway.datasets, "get_docs", lambda dataset_id, doc_ids=None: {"D1": "sample text"})
 
     response = client.post(
         "/search",

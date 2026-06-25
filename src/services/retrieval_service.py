@@ -33,7 +33,7 @@ def retrieve_docs(request: RetrieveRequest):
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    texts = dict(datasets.iter_docs(request.dataset_id))
+    texts = datasets.get_docs(request.dataset_id, {hit.doc_id for hit in hits})
     return {
         "dataset_id": request.dataset_id,
         "method": request.method,

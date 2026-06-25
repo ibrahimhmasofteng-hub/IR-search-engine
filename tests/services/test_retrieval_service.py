@@ -13,7 +13,7 @@ def test_health():
 
 def test_retrieve_returns_gateway_shape(monkeypatch):
     monkeypatch.setattr(services.retrieval_service, "retrieve", lambda query, method, dataset_id, top_k, params=None, history=None: [])
-    monkeypatch.setattr(services.retrieval_service.datasets, "iter_docs", lambda dataset_id: [])
+    monkeypatch.setattr(services.retrieval_service.datasets, "get_docs", lambda dataset_id, doc_ids=None: {})
 
     response = client.post(
         "/retrieve",
@@ -38,7 +38,7 @@ def test_retrieve_index_not_built_returns_409(monkeypatch):
         raise RuntimeError("Index not built")
 
     monkeypatch.setattr(services.retrieval_service, "retrieve", _raise)
-    monkeypatch.setattr(services.retrieval_service.datasets, "iter_docs", lambda dataset_id: [])
+    monkeypatch.setattr(services.retrieval_service.datasets, "get_docs", lambda dataset_id, doc_ids=None: {})
 
     response = client.post(
         "/retrieve",

@@ -86,6 +86,11 @@ def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100, *, phase="b
         count += 1
 
     print(f"Evaluated {count} queries on {dataset_id} [{method}] (phase={phase})")
+    if count == 0:
+        return EvaluationReport(
+            dataset_id, method, 0,
+            map=0.0, recall=0.0, p_at_10=0.0, ndcg=0.0, phase=phase,
+        )
     return EvaluationReport(
         dataset_id, method, count,
         map=ap_sum / count,

@@ -36,3 +36,14 @@ def load_qrels(dataset_id=config.DATASET_ID):
 
 def doc_count(dataset_id=config.DATASET_ID):
     return _load(dataset_id).docs_count()
+
+
+def get_docs(dataset_id=config.DATASET_ID, doc_ids=None):
+    wanted = set(doc_ids) if doc_ids is not None else None
+    out = {}
+    for doc_id, text in iter_docs(dataset_id):
+        if wanted is None or doc_id in wanted:
+            out[doc_id] = text
+            if wanted is not None and len(out) == len(wanted):
+                break
+    return out

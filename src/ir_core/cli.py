@@ -18,7 +18,7 @@ def _search(args):
     if not hits:
         print("No results.")
         return
-    texts = dict(datasets.iter_docs(args.dataset))
+    texts = datasets.get_docs(args.dataset, {h.doc_id for h in hits})
     for h in hits:
         print(f"{h.rank:>2}  {h.score:7.3f}  {h.doc_id}  {texts.get(h.doc_id, '')[:80]}")
 
