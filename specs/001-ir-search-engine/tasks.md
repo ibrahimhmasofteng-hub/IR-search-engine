@@ -115,9 +115,9 @@ serial↔parallel (strategy/results change).
 ### Implementation for User Story 3
 
 - [x] T023 [P] [US3] Embeddings representation in `src/ir_core/representations/embeddings.py` (sentence-transformers MiniLM on CPU, persist vectors, FAISS index, query encoded with SAME model) (FR-002b, Constitution V)
-- [ ] T024 [US3] Hybrid **serial** (BM25 shortlist → embedding re-rank) in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
-- [ ] T025 [US3] Hybrid **parallel** RRF fusion in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
-- [ ] T026 [US3] Surface tunable params (k1, b, rrf_k, shortlist_size, top_k, hybrid mode) through `src/ir_core/retrieval.py` + `config.py` (FR-002, FR-009)
+- [x] T024 [US3] Hybrid **serial** (BM25 shortlist → embedding re-rank) in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
+- [x] T025 [US3] Hybrid **parallel** RRF fusion in `src/ir_core/representations/hybrid.py` (FR-002d; depends on T013, T023)
+- [x] T026 [US3] Surface tunable params (k1, b, rrf_k, shortlist_size, top_k, hybrid mode) through `src/ir_core/retrieval.py` + `config.py` (FR-002, FR-009)
 
 **Checkpoint**: All four representations work; behavior is tunable — US3 testable alone
 
