@@ -1,16 +1,18 @@
+import uuid
+
 import httpx
 import streamlit as st
 
 from ir_core import config
 
-
-METHODS = ("bm25", "tfidf")
+ALL_METHODS = ("bm25", "tfidf", "embeddings", "hybrid_serial", "hybrid_parallel")
 METRICS = ("map", "recall", "p_at_10", "ndcg")
 
-
 st.set_page_config(page_title="IR Search Engine", layout="wide")
-
 st.title("IR Search Engine")
+
+if "session_id" not in st.session_state:
+    st.session_state.session_id = str(uuid.uuid4())
 
 with st.sidebar:
     gateway_url = st.text_input("Gateway URL", "http://localhost:8000")
@@ -19,6 +21,17 @@ with st.sidebar:
         sorted(config.ALLOWED_DATASETS),
         index=sorted(config.ALLOWED_DATASETS).index(config.DATASET_ID),
     )
+
+    st.divider()
+    st.subheader("BM25 Tuning")
+    k1 = st.slider("k1 (term saturation)", 0.1, 3.0, config.BM25_K1, 0.1)
+    b = st.slider("b (length normalization)", 0.0, 1.0, config.BM25_B, 0.05)
+
+    st.divider()
+    st.subheader("Query Refinement")
+    use_synonyms = st.checkbox("Synonyms (WordNet)", value=False)
+    use_spellcheck = st.checkbox("Spellcheck", value=False)
+    use_history = st.checkbox("History weighting", value=False)
 
 tab_search, tab_eval = st.tabs(["Search", "Evaluation"])
 
@@ -29,12 +42,17 @@ def _post(path, payload, timeout=120.0):
     return response.json()
 
 
+def _build_params():
+    p = {"k1": k1, "b": b}
+    return {k: v for k, v in p.items() if v is not None}
+
+
 with tab_search:
     left, right = st.columns([2, 1])
     with left:
         query = st.text_input("Query", "treatment for high cholesterol")
     with right:
-        method = st.selectbox("Method", METHODS)
+        method = st.selectbox("Method", ALL_METHODS)
         top_k = st.number_input("Top K", min_value=1, max_value=50, value=10)
 
     build_col, search_col = st.columns([1, 1])
@@ -54,16 +72,26 @@ with tab_search:
         run_search = st.button("Search", type="primary", use_container_width=True)
 
     if run_search:
+        payload = {
+            "dataset_id": dataset_id,
+            "method": method,
+            "query": query,
+            "top_k": int(top_k),
+            "params": _build_params(),
+        }
+        if use_synonyms or use_spellcheck or use_history:
+            payload["refine"] = {
+                "use_synonyms": use_synonyms,
+                "use_spellcheck": use_spellcheck,
+                "use_history": use_history,
+            }
+            payload["session_id"] = st.session_state.session_id
+
         try:
-            result = _post(
-                "/search",
-                {
-                    "dataset_id": dataset_id,
-                    "method": method,
-                    "query": query,
-                    "top_k": int(top_k),
-                },
-            )
+            result = _post("/search", payload)
+            if result.get("refined_query") and result["refined_query"] != query:
+                st.info(f"Refined query: **{result['refined_query']}**")
+
             rows = [
                 {
                     "rank": hit["rank"],
@@ -73,31 +101,39 @@ with tab_search:
                 }
                 for hit in result["hits"]
             ]
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            if rows:
+                st.dataframe(rows, use_container_width=True, hide_index=True)
+            else:
+                st.write("No results.")
         except httpx.HTTPStatusError as exc:
             st.error(exc.response.text)
         except httpx.HTTPError as exc:
             st.error(str(exc))
 
 with tab_eval:
-    eval_methods = st.multiselect("Methods", METHODS, default=list(METHODS))
+    eval_methods = st.multiselect("Methods", ALL_METHODS, default=["bm25", "tfidf"])
     depth = st.number_input("Evaluation depth", min_value=10, max_value=1000, value=100)
+
+    eval_params = _build_params()
+    if use_synonyms or use_spellcheck:
+        eval_params["use_synonyms"] = use_synonyms
+        eval_params["use_spellcheck"] = use_spellcheck
+
+    phase = st.selectbox("Phase", ["before_extras", "after_extras"])
+
     if st.button("Run Evaluation", type="primary"):
         reports = []
         for eval_method in eval_methods:
             try:
-                reports.append(
-                    _post(
-                        "/evaluate",
-                        {
-                            "dataset_id": dataset_id,
-                            "method": eval_method,
-                            "depth": int(depth),
-                            "phase": "before_extras",
-                        },
-                        timeout=1200.0,
-                    )
-                )
+                payload = {
+                    "dataset_id": dataset_id,
+                    "method": eval_method,
+                    "depth": int(depth),
+                    "phase": phase,
+                }
+                if eval_params:
+                    payload["params"] = eval_params
+                reports.append(_post("/evaluate", payload, timeout=1200.0))
             except httpx.HTTPStatusError as exc:
                 st.error(f"{eval_method}: {exc.response.text}")
             except httpx.HTTPError as exc:
@@ -106,7 +142,7 @@ with tab_eval:
         if reports:
             st.dataframe(reports, use_container_width=True, hide_index=True)
             counts = {r["method"]: r["evaluated_query_count"] for r in reports}
-            st.write("Evaluated query count", counts)
+            st.write("Evaluated query count:", counts)
             chart_rows = [
                 {"method": r["method"], "metric": metric, "value": r[metric]}
                 for r in reports

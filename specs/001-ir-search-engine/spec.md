@@ -224,7 +224,8 @@ routes a query end-to-end when all are up.
 - **SC-006**: Each service can be started and exercised independently, and the user
   interface completes a full query-to-results flow end-to-end.
 - **SC-007**: The full pipeline runs to completion on the required large dataset within
-  the target hardware envelope (16GB RAM, no GPU) without requiring external compute.
+  the target hardware envelope (16GB RAM, GPU optional). CPU-only nightly builds are
+  acceptable; GPU (e.g. Colab) may be used for the embedding build step.
 - **SC-008**: Switching from the development dataset to the production dataset is a
   configuration change only, requiring no rewrite of retrieval logic.
 

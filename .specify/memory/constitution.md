@@ -43,7 +43,7 @@ no manual, undocumented steps. Datasets MUST be obtained programmatically (via
 
 **Rationale**: The project is graded on a runnable demo and a reproducible repo. A
 single language and a one-command setup keep results verifiable by graders and
-teammates on commodity hardware (16GB RAM, no GPU).
+teammates on commodity hardware (16GB RAM).
 
 ### II. Service-Oriented Architecture (SOA)
 
@@ -122,9 +122,9 @@ defensible understanding in the report and viva, while scaffolding keeps momentu
 
 - **Datasets**: One BEIR dataset is required (`beir/quora/test`, >200K docs, with qrels);
   a second is bonus. Development uses `beir/nfcorpus/test`.
-- **Hardware envelope**: Must run on 16GB RAM, no GPU, ~21GB free disk. Embeddings are
-  computed locally; long jobs MAY run overnight. No external compute (e.g. Colab) is
-  required to reproduce results.
+- **Hardware envelope**: Must run on 16GB RAM, ~21GB free disk. GPU is optional (Colab
+  allowed) for the embedding build step. CPU-only users run embeddings as a one-time
+  overnight build.
 - **UI**: A simple Streamlit dashboard (dataset picker, query box, results, BM25
   sliders, hybrid-mode selector, basic vs basic+extra toggle).
 - **Required representations**: TF-IDF/VSM, BM25, embeddings (BERT/FAISS), and hybrid

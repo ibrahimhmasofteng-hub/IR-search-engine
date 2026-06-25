@@ -155,17 +155,17 @@ all + gateway and complete a query-to-results flow in the UI.
 
 ### Tests for User Story 5
 
-- [ ] T031 [P] [US5] Per-service smoke/contract tests (request/response shapes from contracts/gateway.openapi.yaml) in `tests/services/`
+- [x] T031 [P] [US5] Per-service smoke/contract tests (request/response shapes from contracts/gateway.openapi.yaml) in `tests/services/`
 
 ### Implementation for User Story 5
 
-- [ ] T032 [P] [US5] Preprocessing service in `src/services/preprocessing_service.py` (`POST /preprocess`)
-- [ ] T033 [P] [US5] Indexing service in `src/services/indexing_service.py` (`POST /index/build`, `GET /index/status`)
-- [ ] T034 [P] [US5] Retrieval service in `src/services/retrieval_service.py` (`POST /retrieve`)
-- [ ] T035 [P] [US5] Refinement service in `src/services/refinement_service.py` (`POST /refine`)
+- [x] T032 [P] [US5] Preprocessing service in `src/services/preprocessing_service.py` (`POST /preprocess`)
+- [x] T033 [P] [US5] Indexing service in `src/services/indexing_service.py` (`POST /index/build`, `GET /index/status`)
+- [x] T034 [P] [US5] Retrieval service in `src/services/retrieval_service.py` (`POST /retrieve`)
+- [x] T035 [P] [US5] Refinement service in `src/services/refinement_service.py` (`POST /refine`)
 - [x] T036 [P] [US5] Evaluation service in `src/services/evaluation_service.py` (`POST /evaluate`)
 - [x] T037 [US5] API gateway in `src/services/gateway.py` (`/search`, `/evaluate`, `/datasets`, `/index/build`, `/health`) per contracts/gateway.openapi.yaml (FR-008; depends on T032–T036)
-- [ ] T038 [US5] Streamlit dashboard in `src/ui/app.py`: dataset picker, query box, ranked results, BM25 sliders, hybrid-mode selector, basic vs basic+extra toggle (FR-009; depends on T037)
+- [x] T038 [US5] Streamlit dashboard in `src/ui/app.py`: dataset picker, query box, ranked results, BM25 sliders, hybrid-mode selector, basic vs basic+extra toggle (FR-009; depends on T037)
 - [ ] T039 [P] [US5] Architecture diagram in `docs/architecture.md` (or image) for the report (FR-008)
 
 **Checkpoint**: Full SOA + UI end-to-end; each service runs independently — US5 testable alone

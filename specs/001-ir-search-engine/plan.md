@@ -39,9 +39,10 @@ persisted indexes, TF-IDF matrices, BM25 state, embeddings, FAISS indexes. No da
 **Testing**: `pytest` — unit tests for `ir_core` modules (preprocessing symmetry,
 ranking, fusion, metrics), plus per-service smoke/contract tests.
 
-**Target Platform**: Local Windows 10 laptop, 16GB RAM, no GPU. CPU-only embeddings;
-large-dataset index/embed builds run as a one-time offline step (may run overnight) and
-are persisted.
+**Target Platform**: Local Windows 10 laptop, 16GB RAM, no GPU (optional GPU, e.g.
+Colab, for embedding build). CPU-only embeddings are supported but slow on large
+datasets; large-dataset index/embed builds run as a one-time offline step (may run
+overnight or use GPU) and are persisted.
 
 **Project Type**: Web-style multi-service application + reusable library core
 (`ir_core` library + `services` REST layer + `ui` Streamlit front end).
@@ -50,7 +51,7 @@ are persisted.
 seconds) once indexes are loaded; large-dataset index build is offline/one-time.
 Retrieval must stream/persist so it stays within the memory envelope.
 
-**Constraints**: 16GB RAM, no GPU; must not require external compute (no Colab).
+**Constraints**: 16GB RAM, GPU optional (Colab allowed for embedding build step).
 Required production dataset `beir/quora/test` (≥200K docs); `antique` banned. Datasets
 loaded via `ir_datasets` only; runs deterministic (fixed seeds). Dataset switch is a
 config change, not a rewrite.

@@ -24,6 +24,7 @@ class DummyReport:
     recall: float
     p_at_10: float
     ndcg: float
+    phase: str = "before_extras"
 
 
 def test_health():
@@ -36,7 +37,7 @@ def test_search_returns_gateway_shape(monkeypatch):
     monkeypatch.setattr(
         gateway,
         "retrieve",
-        lambda query, method, dataset_id, top_k: [DummyHit("D1", 1.0, 1)],
+        lambda query, method, dataset_id, top_k, params=None, history=None: [DummyHit("D1", 1.0, 1)],
     )
     monkeypatch.setattr(gateway.datasets, "iter_docs", lambda dataset_id: [("D1", "sample text")])
 
@@ -61,7 +62,7 @@ def test_evaluate_returns_required_metrics(monkeypatch):
     monkeypatch.setattr(
         gateway,
         "evaluate",
-        lambda dataset_id, method, depth: DummyReport(
+        lambda dataset_id, method, depth, phase="before_extras", params=None: DummyReport(
             dataset_id=dataset_id,
             method=method,
             evaluated_query_count=10,
@@ -69,6 +70,7 @@ def test_evaluate_returns_required_metrics(monkeypatch):
             recall=0.2,
             p_at_10=0.3,
             ndcg=0.4,
+            phase=phase,
         ),
     )
 

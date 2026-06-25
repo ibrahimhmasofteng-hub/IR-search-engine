@@ -83,7 +83,7 @@ pip install -r requirements.txt
 2. Build indexes (large; embeddings/FAISS build may run offline/overnight, persisted).
 3. Confirm `doc_count >= 200_000` is reported.
 4. Run search + full evaluation.
-5. **Expected**: the same pipeline runs to completion within 16GB RAM / no GPU; switching
+5. **Expected**: the same pipeline runs to completion within 16GB RAM (GPU optional for embedding build); switching
    datasets required configuration only.
 
 ## Success mapping
