@@ -1,0 +1,22 @@
+# Setup
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+# Build index (one-time per method)
+python -m ir_core.cli build --method bm25
+
+# Search
+python -m ir_core.cli search "treatment for high cholesterol"
+
+# Evaluate
+python -m ir_core.cli eval --method all
+
+# API Gateway
+uvicorn src.services.gateway:app --port 8000
+
+# Streamlit UI
+streamlit run src/ui/app.py
+
+# Tests
+pytest tests/
