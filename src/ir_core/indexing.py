@@ -14,8 +14,11 @@ def _make(method):
     return _REGISTRY[method]()
 
 
-def build_index(dataset_id=config.DATASET_ID, method="tfidf"):
+def build_index(dataset_id=config.DATASET_ID, method="tfidf", **params):
     rep = _make(method)
+    for key, value in params.items():
+        if hasattr(rep, key):
+            setattr(rep, key, value)
     rep.build(dataset_id)
     return rep
 

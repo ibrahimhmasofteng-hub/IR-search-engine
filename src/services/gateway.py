@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from ir_core import config, datasets, indexing
 from ir_core.evaluation import evaluate
-from ir_core.retrieval import retrieve, index_vocabulary
+from ir_core.retrieval import retrieve, index_vocabulary, unload
 
 
 ALL_METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
@@ -18,6 +18,8 @@ _session_history: dict[str, list[str]] = {}
 class BuildIndexRequest(BaseModel):
     dataset_id: str = config.DATASET_ID
     method: str = "bm25"
+    k1: float | None = None
+    b: float | None = None
 
 
 class RefineParams(BaseModel):
@@ -77,7 +79,13 @@ def build_index(request: BuildIndexRequest):
     _validate_method(request.method)
     try:
         config.validate_dataset(request.dataset_id)
-        indexing.build_index(request.dataset_id, request.method)
+        params = {}
+        if request.k1 is not None:
+            params["k1"] = request.k1
+        if request.b is not None:
+            params["b"] = request.b
+        indexing.build_index(request.dataset_id, request.method, **params)
+        unload(request.dataset_id, request.method)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {
@@ -92,6 +100,9 @@ def search(request: SearchRequest):
     _validate_method(request.method)
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query is empty")
+
+    import time
+    t0 = time.perf_counter()
 
     query = request.query
     refined_query = None
@@ -130,11 +141,16 @@ def search(request: SearchRequest):
         _session_history.setdefault(request.session_id, []).append(request.query)
 
     texts = datasets.get_docs(request.dataset_id, {hit.doc_id for hit in hits})
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    import psutil
+    rss_mb = psutil.Process().memory_info().rss / 1024 / 1024
     return {
         "dataset_id": request.dataset_id,
         "method": request.method,
         "query": request.query,
         "refined_query": refined_query,
+        "elapsed_ms": round(elapsed_ms, 2),
+        "rss_mb": round(rss_mb, 1),
         "hits": [
             {
                 "doc_id": hit.doc_id,

@@ -44,6 +44,10 @@ def index_vocabulary(dataset_id=config.DATASET_ID, method="bm25"):
         return set()
 
 
+def unload(dataset_id=config.DATASET_ID, method="bm25"):
+    _loaded.pop((dataset_id, method), None)
+
+
 def _apply_params(rep, params):
     if not params:
         return

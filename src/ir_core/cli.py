@@ -14,13 +14,17 @@ def _build(args):
 
 
 def _search(args):
+    import time
+    t0 = time.perf_counter()
     hits = retrieve(args.query, method=args.method, dataset_id=args.dataset, top_k=args.top_k)
+    elapsed = (time.perf_counter() - t0) * 1000
     if not hits:
-        print("No results.")
+        print(f"No results. ({elapsed:.1f} ms)")
         return
     texts = datasets.get_docs(args.dataset, {h.doc_id for h in hits})
     for h in hits:
         print(f"{h.rank:>2}  {h.score:7.3f}  {h.doc_id}  {texts.get(h.doc_id, '')[:80]}")
+    print(f"({elapsed:.1f} ms)")
 
 
 def _eval(args):

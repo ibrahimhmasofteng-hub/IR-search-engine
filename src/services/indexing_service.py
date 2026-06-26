@@ -9,6 +9,8 @@ app = FastAPI(title="IR Indexing Service")
 class BuildIndexRequest(BaseModel):
     dataset_id: str = config.DATASET_ID
     method: str = "bm25"
+    k1: float | None = None
+    b: float | None = None
 
 
 class StatusRequest(BaseModel):
@@ -25,7 +27,12 @@ def health():
 def build_index(request: BuildIndexRequest):
     try:
         config.validate_dataset(request.dataset_id)
-        indexing.build_index(request.dataset_id, request.method)
+        params = {}
+        if request.k1 is not None:
+            params["k1"] = request.k1
+        if request.b is not None:
+            params["b"] = request.b
+        indexing.build_index(request.dataset_id, request.method, **params)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {

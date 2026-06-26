@@ -34,7 +34,9 @@ class Embeddings(Representation):
         vectors = np.asarray(vectors, dtype=np.float32)
 
         faiss = _load_faiss()
-        index = faiss.IndexFlatIP(vectors.shape[1])
+        index = faiss.IndexHNSWFlat(vectors.shape[1], 16)
+        index.hnsw.efConstruction = 200
+        index.hnsw.efSearch = 64
         index.add(np.ascontiguousarray(vectors))
 
         self.doc_ids = doc_ids

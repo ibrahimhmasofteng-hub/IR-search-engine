@@ -43,8 +43,7 @@ def _post(path, payload, timeout=120.0):
 
 
 def _build_params():
-    p = {"k1": k1, "b": b}
-    return {k: v for k, v in p.items() if v is not None}
+    return {}
 
 
 with tab_search:
@@ -61,7 +60,7 @@ with tab_search:
             try:
                 result = _post(
                     "/index/build",
-                    {"dataset_id": dataset_id, "method": method},
+                    {"dataset_id": dataset_id, "method": method, "k1": k1, "b": b},
                     timeout=600.0,
                 )
                 st.success(f"{result['method']} index status: {result['status']}")
@@ -89,6 +88,7 @@ with tab_search:
 
         try:
             result = _post("/search", payload)
+            st.caption(f"{result.get('elapsed_ms', '?')} ms  |  {result.get('rss_mb', '?')} MB RAM  |  {len(result['hits'])} hits")
             if result.get("refined_query") and result["refined_query"] != query:
                 st.info(f"Refined query: **{result['refined_query']}**")
 
