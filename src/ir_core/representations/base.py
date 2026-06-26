@@ -19,3 +19,6 @@ class Representation:
 
     def search(self, query, top_k):
         raise NotImplementedError
+
+    def vocabulary(self):
+        return set()

@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from nltk.corpus import wordnet
 
 from .nltk_setup import ensure_nltk
+from .preprocessing import preprocess
 
 ensure_nltk()
 
@@ -15,14 +16,14 @@ class RefineResult:
     applied: list[str] = field(default_factory=list)
 
 
-def refine(text, *, use_synonyms=False, use_spellcheck=False, use_history=False, history=None):
+def refine(text, *, use_synonyms=False, use_spellcheck=False, use_history=False, history=None, known_words=None):
     if not text:
         return RefineResult(refined="", applied=[])
 
     applied = []
     words = text.split()
 
-    # 1. Spellcheck — correct misspelled words
+    # 1. Spellcheck — correct misspelled words, but leave valid domain terms alone
     if use_spellcheck:
         from spellchecker import SpellChecker
 
@@ -30,6 +31,9 @@ def refine(text, *, use_synonyms=False, use_spellcheck=False, use_history=False,
         corrected = []
         changed = False
         for word in words:
+            if known_words and any(stem in known_words for stem in preprocess(word)):
+                corrected.append(word)
+                continue
             candidate = spell.correction(word)
             if candidate is not None and candidate != word:
                 corrected.append(candidate)

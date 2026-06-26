@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from ir_core import config, datasets, indexing
 from ir_core.evaluation import evaluate
-from ir_core.retrieval import retrieve
+from ir_core.retrieval import retrieve, index_vocabulary
 
 
 ALL_METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
@@ -102,12 +102,14 @@ def search(request: SearchRequest):
             history = _session_history.get(request.session_id, [])
         if request.refine.use_synonyms or request.refine.use_spellcheck or request.refine.use_history:
             from ir_core.query_refinement import refine as _refine
+            known = index_vocabulary(request.dataset_id, request.method)
             refined_query = _refine(
                 query,
                 use_synonyms=request.refine.use_synonyms,
                 use_spellcheck=request.refine.use_spellcheck,
                 use_history=request.refine.use_history,
                 history=history,
+                known_words=known or None,
             ).refined
             query = refined_query
 

@@ -47,5 +47,8 @@ class TfidfVSM(Representation):
         self.vectorizer = data["vectorizer"]
         self.matrix = data["matrix"]
 
+    def vocabulary(self):
+        return set(self.vectorizer.vocabulary_.keys())
+
 
 register("tfidf", TfidfVSM)

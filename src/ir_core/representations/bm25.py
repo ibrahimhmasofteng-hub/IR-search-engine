@@ -45,5 +45,8 @@ class BM25(Representation):
         self.doc_ids = data["doc_ids"]
         self.bm25 = data["bm25"]
 
+    def vocabulary(self):
+        return {term for doc_freqs in self.bm25.doc_freqs for term in doc_freqs}
+
 
 register("bm25", BM25)

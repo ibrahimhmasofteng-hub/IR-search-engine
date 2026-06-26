@@ -30,10 +30,18 @@ def retrieve(query, method="bm25", dataset_id=config.DATASET_ID, top_k=config.TO
             use_spellcheck=use_spellcheck,
             use_history=use_history,
             history=history,
+            known_words=rep.vocabulary(),
         )
         query = result.refined
 
     return rep.search(query, top_k)
+
+
+def index_vocabulary(dataset_id=config.DATASET_ID, method="bm25"):
+    try:
+        return _get(dataset_id, method).vocabulary()
+    except Exception:
+        return set()
 
 
 def _apply_params(rep, params):

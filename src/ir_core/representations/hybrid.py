@@ -68,6 +68,9 @@ class HybridSerial(Representation):
         emb_hits = self.embeddings.search(query, self.shortlist_size)
         return serial_rerank(shortlist, emb_hits, k)
 
+    def vocabulary(self):
+        return self.bm25.vocabulary() if self.bm25 else set()
+
 
 class HybridParallel(Representation):
     name = "hybrid_parallel"
@@ -101,6 +104,9 @@ class HybridParallel(Representation):
         bm25_hits = self.bm25.search(query, k)
         emb_hits = self.embeddings.search(query, k)
         return reciprocal_rank_fusion([bm25_hits, emb_hits], self.rrf_k)[:k]
+
+    def vocabulary(self):
+        return self.bm25.vocabulary() if self.bm25 else set()
 
 
 register("hybrid_serial", HybridSerial)
