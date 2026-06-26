@@ -1,4 +1,5 @@
 import uuid
+from urllib.parse import urljoin
 
 import httpx
 import streamlit as st
@@ -37,7 +38,7 @@ tab_search, tab_eval = st.tabs(["Search", "Evaluation"])
 
 
 def _post(path, payload, timeout=120.0):
-    response = httpx.post(f"{gateway_url}{path}", json=payload, timeout=timeout)
+    response = httpx.post(urljoin(gateway_url, path), json=payload, timeout=timeout)
     response.raise_for_status()
     return response.json()
 
