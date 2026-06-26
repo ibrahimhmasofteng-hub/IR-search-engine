@@ -31,3 +31,9 @@ def index_status(dataset_id=config.DATASET_ID, method="tfidf"):
     if path.exists() and any(path.iterdir()):
         return "built"
     return "absent"
+
+
+# Auto-import representations so every method registers itself the first time
+# `indexing` is used (otherwise the registry stays empty for callers that don't
+# also import `retrieval`, e.g. the build notebook).
+from . import representations as _representations  # noqa: F401,E402
