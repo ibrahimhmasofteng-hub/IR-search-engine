@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -13,6 +15,7 @@ class EvaluationRequest(BaseModel):
     method: str = "bm25"
     depth: int = 100
     phase: str = "before_extras"
+    params: dict[str, Any] | None = None
 
 
 @app.get("/health")
@@ -22,11 +25,11 @@ def health():
 
 @app.post("/evaluate")
 def evaluate_method(request: EvaluationRequest):
-    report = evaluate(request.dataset_id, request.method, request.depth)
+    report = evaluate(request.dataset_id, request.method, request.depth, phase=request.phase, params=request.params)
     return {
         "dataset_id": report.dataset_id,
         "method": report.method,
-        "phase": request.phase,
+        "phase": report.phase,
         "evaluated_query_count": report.evaluated_query_count,
         "map": report.map,
         "recall": report.recall,

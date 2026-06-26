@@ -16,8 +16,7 @@ scipy==1.18.0                 # sparse matrices for TF-IDF
 
 # --- Representations / retrieval ---
 scikit-learn==1.9.0           # TF-IDF / VSM + cosine similarity
-rank-bm25==0.2.2              # BM25 (tunable k1, b) — DEPRECATED, switching to bm25s
-bm25s==0.3.9                  # BM25 next-gen (eager sparse, fast indexing)
+bm25s==0.3.9                  # BM25 (eager sparse, fast indexing via bm25s)
 sentence-transformers==5.6.0  # BERT-family embeddings (CPU)
 torch==2.12.1                 # CPU build (no CUDA) — backs sentence-transformers
 transformers==5.12.1

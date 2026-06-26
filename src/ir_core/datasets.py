@@ -1,4 +1,5 @@
 import os
+import sqlite3
 
 from . import config
 
@@ -6,6 +7,10 @@ os.environ.setdefault("IR_DATASETS_HOME", str(config.DATA_DIR))
 config.DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 import ir_datasets
+
+
+def _db_path(dataset_id=config.DATASET_ID):
+    return config.DATA_DIR / f"{dataset_id.replace('/', '__')}.db"
 
 
 def _load(dataset_id=config.DATASET_ID):
@@ -39,11 +44,31 @@ def doc_count(dataset_id=config.DATASET_ID):
 
 
 def get_docs(dataset_id=config.DATASET_ID, doc_ids=None):
-    wanted = set(doc_ids) if doc_ids is not None else None
-    out = {}
+    db = _db_path(dataset_id)
+    if not db.exists():
+        raise FileNotFoundError(
+            f"Doc database not found at {db}. Run build_doc_db(\"{dataset_id}\") first."
+        )
+    conn = sqlite3.connect(str(db))
+    if doc_ids is not None:
+        placeholders = ",".join("?" for _ in doc_ids)
+        rows = conn.execute(f"SELECT doc_id, text FROM docs WHERE doc_id IN ({placeholders})", list(doc_ids)).fetchall()
+    else:
+        rows = conn.execute("SELECT doc_id, text FROM docs").fetchall()
+    conn.close()
+    return {row[0]: row[1] for row in rows}
+
+
+def build_doc_db(dataset_id=config.DATASET_ID):
+    db = _db_path(dataset_id)
+    db.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE IF NOT EXISTS docs (doc_id TEXT PRIMARY KEY, text TEXT)")
+    conn.execute("BEGIN")
+    count = 0
     for doc_id, text in iter_docs(dataset_id):
-        if wanted is None or doc_id in wanted:
-            out[doc_id] = text
-            if wanted is not None and len(out) == len(wanted):
-                break
-    return out
+        conn.execute("INSERT OR REPLACE INTO docs VALUES (?, ?)", (doc_id, text))
+        count += 1
+    conn.commit()
+    conn.close()
+    return db, count

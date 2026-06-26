@@ -8,7 +8,6 @@ app = FastAPI(title="IR Preprocessing Service")
 
 class PreprocessRequest(BaseModel):
     text: str
-    stem: bool = True
     lemmatize: bool = False
     remove_stopwords: bool = True
 
