@@ -13,6 +13,7 @@ class DummyHit:
     doc_id: str
     score: float
     rank: int
+    cluster: int | None = None
 
 
 @dataclass

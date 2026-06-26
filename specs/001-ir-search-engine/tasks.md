@@ -176,8 +176,8 @@ all + gateway and complete a query-to-results flow in the UI.
 
 **Purpose**: At least one extra feature (team of 5), independently testable & toggleable
 
-- [ ] T040 Implement one extra feature (candidate: document clustering / topic detection / RAG chat) in `src/ir_core/` with a UI toggle, independently on/off (FR-010, Constitution VII)
-- [ ] T041 [P] Test extra feature in isolation (on vs off) in `tests/unit/test_extra.py`
+- [x] T040 Document clustering extra in `src/ir_core/representations/clustering.py` (k-means on embedding vectors, search nearest clusters → fewer comparisons; reuses embeddings `vectors.npy`); appears as a selectable method (FR-010, Constitution VII)
+- [x] T041 [P] Test clustering in isolation in `tests/unit/test_clustering.py` (nearest-cluster search + build/load round-trip)
 - [ ] T042 Evaluate before/after the extra feature and add the comparison to `notebooks/evaluation.ipynb` (FR-007)
 
 ---

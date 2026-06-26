@@ -20,6 +20,3 @@ streamlit run src/ui/app.py
 
 # Tests
 pytest tests/
-
-.\.venv\Scripts\uvicorn src.services.gateway:app --port 8000
-.\.venv\Scripts\streamlit run src/ui/app.py

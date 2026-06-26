@@ -15,6 +15,7 @@ class Embeddings(Representation):
         self.model_name = model_name
         self.model = None
         self.index = None
+        self.vectors = None
         self.doc_ids: list[str] = []
 
     def build(self, dataset_id=config.DATASET_ID):
@@ -44,6 +45,7 @@ class Embeddings(Representation):
 
         self.doc_ids = doc_ids
         self.index = index
+        self.vectors = vectors
         self._save(dataset_id)
 
     def load(self, dataset_id=config.DATASET_ID):
@@ -95,6 +97,9 @@ class Embeddings(Representation):
             },
             path / "metadata.joblib",
         )
+
+        # Raw vectors persisted so the clustering extra can reuse them (no re-encode).
+        np.save(path / "vectors.npy", self.vectors)
 
         faiss = _load_faiss()
         faiss.write_index(self.index, str(path / "index.faiss"))

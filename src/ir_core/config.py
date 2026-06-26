@@ -25,7 +25,7 @@ def artifact_path(dataset_id: str, method: str) -> Path:
     return ARTIFACTS_DIR / dataset_id.replace("/", "__") / method
 
 
-METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
+METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel", "clustering")
 
 BM25_K1 = 1.5
 BM25_B = 0.75
@@ -40,3 +40,10 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 HNSW_M = 32
 HNSW_EF_CONSTRUCTION = 200
 HNSW_EF_SEARCH = 128
+
+# Clustering extra feature: group docs into N_CLUSTERS topics, search the
+# N_PROBE nearest clusters instead of the whole corpus.
+N_CLUSTERS = 50
+N_PROBE = 5
+
+RANDOM_SEED = 42

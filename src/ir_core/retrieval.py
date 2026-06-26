@@ -20,6 +20,10 @@ def retrieve(query, method="bm25", dataset_id=config.DATASET_ID, top_k=config.TO
     return rep.search(query, top_k)
 
 
+def get_index(dataset_id=config.DATASET_ID, method="bm25"):
+    return _get(dataset_id, method)
+
+
 def index_vocabulary(dataset_id=config.DATASET_ID, method="bm25"):
     try:
         return _get(dataset_id, method).vocabulary()

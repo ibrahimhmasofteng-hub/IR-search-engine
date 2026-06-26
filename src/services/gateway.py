@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from ir_core import config, datasets, indexing
 from ir_core.evaluation import evaluate
 from ir_core.query_refinement import refine
-from ir_core.retrieval import retrieve, index_vocabulary, unload
+from ir_core.retrieval import retrieve, index_vocabulary, unload, get_index
 
 
 ALL_METHODS = config.METHODS
@@ -153,6 +153,7 @@ def search(request: SearchRequest):
                 "doc_id": hit.doc_id,
                 "score": hit.score,
                 "rank": hit.rank,
+                "cluster": hit.cluster,
                 "text_snippet": texts.get(hit.doc_id, "")[:240],
             }
             for hit in hits
@@ -185,6 +186,21 @@ def evaluate_method(request: EvaluationRequest):
         "p_at_10": report.p_at_10,
         "ndcg": report.ndcg,
     }
+
+
+class ClusterMapRequest(BaseModel):
+    dataset_id: str = config.DATASET_ID
+    sample: int = 2000
+
+
+@app.post("/clusters")
+def cluster_map(request: ClusterMapRequest):
+    config.validate_dataset(request.dataset_id)
+    try:
+        rep = get_index(request.dataset_id, "clustering")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"points": rep.topic_map(request.sample)}
 
 
 def _validate_method(method: str) -> None:

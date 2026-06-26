@@ -6,6 +6,7 @@ class Hit:
     doc_id: str
     score: float
     rank: int
+    cluster: int | None = None  # set by the clustering method; None for others
 
 
 class Representation:

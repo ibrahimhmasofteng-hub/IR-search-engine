@@ -2,6 +2,7 @@ import uuid
 from urllib.parse import urljoin
 
 import httpx
+import matplotlib.pyplot as plt
 import streamlit as st
 
 from ir_core import config
@@ -34,7 +35,7 @@ with st.sidebar:
     use_spellcheck = st.checkbox("Spellcheck", value=False)
     use_history = st.checkbox("History weighting", value=False)
 
-tab_search, tab_eval = st.tabs(["Search", "Evaluation"])
+tab_search, tab_eval, tab_clusters = st.tabs(["Search", "Evaluation", "Clusters"])
 
 
 def _post(path, payload, timeout=120.0):
@@ -98,6 +99,7 @@ with tab_search:
                     "rank": hit["rank"],
                     "doc_id": hit["doc_id"],
                     "score": hit["score"],
+                    "cluster": hit.get("cluster"),
                     "snippet": hit["text_snippet"],
                 }
                 for hit in result["hits"]
@@ -150,3 +152,27 @@ with tab_eval:
                 for metric in METRICS
             ]
             st.bar_chart(chart_rows, x="metric", y="value", color="method")
+
+with tab_clusters:
+    st.caption("Documents grouped into topics by k-means on embeddings (PCA to 2D). Needs the 'clustering' index built.")
+    sample = st.number_input("Sample size", min_value=200, max_value=10000, value=2000, step=200)
+    if st.button("Show cluster map", type="primary"):
+        try:
+            data = _post("/clusters", {"dataset_id": dataset_id, "sample": int(sample)}, timeout=600.0)
+            points = data["points"]
+            fig, ax = plt.subplots(figsize=(8, 6))
+            ax.scatter(
+                [p["x"] for p in points],
+                [p["y"] for p in points],
+                c=[p["cluster"] for p in points],
+                cmap="tab20",
+                s=6,
+            )
+            ax.set_xlabel("PC1")
+            ax.set_ylabel("PC2")
+            ax.set_title(f"{len(points)} docs, colored by topic cluster")
+            st.pyplot(fig)
+        except httpx.HTTPStatusError as exc:
+            st.error(exc.response.text)
+        except httpx.HTTPError as exc:
+            st.error(str(exc))
