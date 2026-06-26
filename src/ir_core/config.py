@@ -25,6 +25,8 @@ def artifact_path(dataset_id: str, method: str) -> Path:
     return ARTIFACTS_DIR / dataset_id.replace("/", "__") / method
 
 
+METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
+
 BM25_K1 = 1.5
 BM25_B = 0.75
 RRF_K = 60
@@ -33,6 +35,8 @@ TOP_K = 10
 
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
-USE_SYNONYMS = False
-USE_SPELLCHECK = False
-USE_HISTORY = False
+# FAISS HNSW (approximate nearest-neighbor) — scales to the large dataset.
+# Inner-product metric on normalized vectors = cosine similarity (higher = better).
+HNSW_M = 32
+HNSW_EF_CONSTRUCTION = 200
+HNSW_EF_SEARCH = 128

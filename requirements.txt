@@ -26,6 +26,7 @@ faiss-cpu==1.14.3             # vector similarity search
 fastapi==0.138.0              # thin service + gateway layer
 uvicorn==0.49.0               # ASGI server
 httpx==0.28.1                 # gateway -> service HTTP calls
+psutil==7.2.2                 # per-request memory metric in the gateway
 
 # --- UI ---
 streamlit==1.58.0             # dashboard

@@ -31,9 +31,12 @@ def load_index(dataset_id=config.DATASET_ID, method="tfidf"):
 
 def index_status(dataset_id=config.DATASET_ID, method="tfidf"):
     path = config.artifact_path(dataset_id, method)
-    if path.exists() and any(path.iterdir()):
-        return "built"
-    return "absent"
+    if not path.exists() or not any(path.iterdir()):
+        return "absent"
+    # bm25s is only complete when params.index.json exists
+    if method == "bm25" and not (path / "params.index.json").exists():
+        return "absent"
+    return "built"
 
 
 # Auto-import representations so every method registers itself the first time

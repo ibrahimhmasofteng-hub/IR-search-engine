@@ -67,9 +67,15 @@ class EvaluationReport:
     phase: str = "before_extras"
 
 
-def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100, *, phase="before_extras", params=None):
+def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100, *, phase="before_extras", params=None, refine=None):
     qrels = datasets.load_qrels(dataset_id)
     queries = dict(datasets.iter_queries(dataset_id))
+
+    refining = bool(refine) and any(refine.values())
+    if refining:
+        from .query_refinement import refine as refine_query
+        from .retrieval import index_vocabulary
+        known_words = index_vocabulary(dataset_id, method) or None
 
     ap_sum = recall_sum = p_sum = ndcg_sum = 0.0
     count = 0
@@ -78,6 +84,9 @@ def evaluate(dataset_id=config.DATASET_ID, method="bm25", depth=100, *, phase="b
         relevant = {doc_id for doc_id, grade in grades.items() if grade > 0}
         if text is None or not relevant:
             continue
+
+        if refining:
+            text = refine_query(text, known_words=known_words, **refine).refined
 
         ranked = [hit.doc_id for hit in retrieve(text, method, dataset_id, depth, params=params)]
         ap_sum += average_precision(ranked, relevant)

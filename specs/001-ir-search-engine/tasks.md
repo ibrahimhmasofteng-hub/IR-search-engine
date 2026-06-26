@@ -190,7 +190,7 @@ all + gateway and complete a query-to-results flow in the UI.
 - [ ] T044 [P] Write `README.md` (setup, run services + UI, results summary)
 - [ ] T045 Run all `quickstart.md` validations 1–6 and record outcomes
 - [ ] T046 [P] Consolidate `notebooks/evaluation.ipynb`: before/after-extras charts across all representations (FR-007/SC-005)
-- [ ] T047 Code cleanup: type hints, DRY, verify `src/ir_core/*` has NO web-framework imports (Constitution II/VI)
+- [x] T047 Code cleanup: type hints, DRY, verify `src/ir_core/*` has NO web-framework imports (Constitution II/VI) — done in the refactor passes; no web imports confirmed in `ir_core`
 
 ---
 

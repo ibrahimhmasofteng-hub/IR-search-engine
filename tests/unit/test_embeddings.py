@@ -1,3 +1,5 @@
+import types
+
 import numpy as np
 
 from ir_core.representations.embeddings import Embeddings
@@ -20,6 +22,7 @@ class FakeIndex:
     def __init__(self, dimension):
         self.d = dimension
         self.vectors = None
+        self.hnsw = types.SimpleNamespace(efConstruction=0, efSearch=0)
 
     def add(self, vectors):
         self.vectors = vectors
@@ -31,10 +34,12 @@ class FakeIndex:
 
 
 class FakeFaiss:
+    METRIC_INNER_PRODUCT = 0
+
     def __init__(self):
         self.index = None
 
-    def IndexFlatIP(self, dimension):
+    def IndexHNSWFlat(self, dimension, m, metric):
         self.index = FakeIndex(dimension)
         return self.index
 

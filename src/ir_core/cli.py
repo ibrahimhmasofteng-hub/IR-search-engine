@@ -1,10 +1,10 @@
 import argparse
+import time
 
 from . import config, datasets, indexing
+from .config import METHODS
 from .evaluation import evaluate
 from .retrieval import retrieve
-
-ALL_METHODS = ["tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel"]
 
 
 def _build(args):
@@ -14,7 +14,6 @@ def _build(args):
 
 
 def _search(args):
-    import time
     t0 = time.perf_counter()
     hits = retrieve(args.query, method=args.method, dataset_id=args.dataset, top_k=args.top_k)
     elapsed = (time.perf_counter() - t0) * 1000
@@ -29,7 +28,7 @@ def _search(args):
 
 def _eval(args):
     if args.method == "all":
-        methods = [m for m in ALL_METHODS if indexing.index_status(args.dataset, m) == "built"]
+        methods = [m for m in METHODS if indexing.index_status(args.dataset, m) == "built"]
     else:
         methods = [args.method]
 

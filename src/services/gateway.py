@@ -1,14 +1,17 @@
+import time
 from typing import Any
 
+import psutil
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from ir_core import config, datasets, indexing
 from ir_core.evaluation import evaluate
+from ir_core.query_refinement import refine
 from ir_core.retrieval import retrieve, index_vocabulary, unload
 
 
-ALL_METHODS = ("tfidf", "bm25", "embeddings", "hybrid_serial", "hybrid_parallel")
+ALL_METHODS = config.METHODS
 
 app = FastAPI(title="IR Search Engine API Gateway")
 
@@ -101,28 +104,23 @@ def search(request: SearchRequest):
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query is empty")
 
-    import time
     t0 = time.perf_counter()
 
     query = request.query
     refined_query = None
-    history = None
-    if request.refine:
-        want_history = request.session_id and request.refine.use_history
-        if want_history:
+    if request.refine and (request.refine.use_synonyms or request.refine.use_spellcheck or request.refine.use_history):
+        history = None
+        if request.session_id and request.refine.use_history:
             history = _session_history.get(request.session_id, [])
-        if request.refine.use_synonyms or request.refine.use_spellcheck or request.refine.use_history:
-            from ir_core.query_refinement import refine as _refine
-            known = index_vocabulary(request.dataset_id, request.method)
-            refined_query = _refine(
-                query,
-                use_synonyms=request.refine.use_synonyms,
-                use_spellcheck=request.refine.use_spellcheck,
-                use_history=request.refine.use_history,
-                history=history,
-                known_words=known or None,
-            ).refined
-            query = refined_query
+        refined_query = refine(
+            query,
+            use_synonyms=request.refine.use_synonyms,
+            use_spellcheck=request.refine.use_spellcheck,
+            use_history=request.refine.use_history,
+            history=history,
+            known_words=index_vocabulary(request.dataset_id, request.method) or None,
+        ).refined
+        query = refined_query
 
     try:
         hits = retrieve(
@@ -142,7 +140,6 @@ def search(request: SearchRequest):
 
     texts = datasets.get_docs(request.dataset_id, {hit.doc_id for hit in hits})
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    import psutil
     rss_mb = psutil.Process().memory_info().rss / 1024 / 1024
     return {
         "dataset_id": request.dataset_id,

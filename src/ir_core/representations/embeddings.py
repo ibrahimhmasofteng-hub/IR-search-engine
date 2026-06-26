@@ -33,10 +33,13 @@ class Embeddings(Representation):
         )
         vectors = np.asarray(vectors, dtype=np.float32)
 
+        # HNSW with inner-product metric on L2-normalized vectors = approximate cosine
+        # search (higher = better), consistent with every other method and scalable to
+        # the large dataset.
         faiss = _load_faiss()
-        index = faiss.IndexHNSWFlat(vectors.shape[1], 16)
-        index.hnsw.efConstruction = 200
-        index.hnsw.efSearch = 64
+        index = faiss.IndexHNSWFlat(vectors.shape[1], config.HNSW_M, faiss.METRIC_INNER_PRODUCT)
+        index.hnsw.efConstruction = config.HNSW_EF_CONSTRUCTION
+        index.hnsw.efSearch = config.HNSW_EF_SEARCH
         index.add(np.ascontiguousarray(vectors))
 
         self.doc_ids = doc_ids
@@ -53,6 +56,7 @@ class Embeddings(Representation):
 
         faiss = _load_faiss()
         self.index = faiss.read_index(str(path / "index.faiss"))
+        self.index.hnsw.efSearch = config.HNSW_EF_SEARCH
 
     def search(self, query, top_k=config.TOP_K):
         if self.index is None:

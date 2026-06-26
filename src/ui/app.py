@@ -6,7 +6,7 @@ import streamlit as st
 
 from ir_core import config
 
-ALL_METHODS = ("bm25", "tfidf", "embeddings", "hybrid_serial", "hybrid_parallel")
+ALL_METHODS = config.METHODS
 METRICS = ("map", "recall", "p_at_10", "ndcg")
 
 st.set_page_config(page_title="IR Search Engine", layout="wide")

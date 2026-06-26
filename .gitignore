@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 *.egg-info/
 .pytest_cache/
+.pytest_tmp/
 .mypy_cache/
 
 # --- Virtual environment ---
