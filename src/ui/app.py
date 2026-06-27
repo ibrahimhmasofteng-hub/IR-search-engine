@@ -154,7 +154,7 @@ with tab_eval:
             st.bar_chart(chart_rows, x="metric", y="value", color="method")
 
 with tab_clusters:
-    st.caption("Documents grouped into topics by k-means on embeddings (PCA to 2D). Needs the 'clustering' index built.")
+    st.caption("Documents grouped into topics by k-means on embeddings (t-SNE to 2D). Needs the 'clustering' index built.")
     sample = st.number_input("Sample size", min_value=200, max_value=10000, value=2000, step=200)
     if st.button("Show cluster map", type="primary"):
         try:
@@ -168,8 +168,8 @@ with tab_clusters:
                 cmap="tab20",
                 s=6,
             )
-            ax.set_xlabel("PC1")
-            ax.set_ylabel("PC2")
+            ax.set_xlabel("t-SNE-1")
+            ax.set_ylabel("t-SNE-2")
             ax.set_title(f"{len(points)} docs, colored by topic cluster")
             st.pyplot(fig)
         except httpx.HTTPStatusError as exc:

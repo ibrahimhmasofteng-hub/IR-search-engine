@@ -9,6 +9,37 @@ ensure_nltk()
 
 MAX_SYNONYMS_PER_WORD = 3
 
+_spell = None
+_correction_cache = {}
+
+
+def _correct(word):
+    # One SpellChecker instance, cached per word: correcting the same word
+    # millions of times across queries/methods is the eval bottleneck otherwise.
+    global _spell
+    if _spell is None:
+        from spellchecker import SpellChecker
+        _spell = SpellChecker()
+    if word not in _correction_cache:
+        _correction_cache[word] = _spell.correction(word) or word
+    return _correction_cache[word]
+
+
+_synonym_cache = {}
+
+
+def _synonyms(word):
+    # WordNet lookup cached per word (deduped across all queries/methods).
+    if word not in _synonym_cache:
+        names = []
+        for synset in wordnet.synsets(word):
+            for lemma in synset.lemmas():
+                name = lemma.name().replace("_", " ")
+                if name.lower() != word.lower() and name not in names:
+                    names.append(name)
+        _synonym_cache[word] = names
+    return _synonym_cache[word]
+
 
 @dataclass
 class RefineResult:
@@ -25,17 +56,14 @@ def refine(text, *, use_synonyms=False, use_spellcheck=False, use_history=False,
 
     # 1. Spellcheck — correct misspelled words, but leave valid domain terms alone
     if use_spellcheck:
-        from spellchecker import SpellChecker
-
-        spell = SpellChecker()
         corrected = []
         changed = False
         for word in words:
             if known_words and any(stem in known_words for stem in preprocess(word)):
                 corrected.append(word)
                 continue
-            candidate = spell.correction(word)
-            if candidate is not None and candidate != word:
+            candidate = _correct(word)
+            if candidate != word:
                 corrected.append(candidate)
                 changed = True
             else:
@@ -47,21 +75,17 @@ def refine(text, *, use_synonyms=False, use_spellcheck=False, use_history=False,
     # 2. Synonyms — expand with WordNet synonyms, preserving original words
     if use_synonyms:
         extra = []
-        syn_found = False
+        present = {w.lower() for w in words}
         for word in words:
             count = 0
-            for synset in wordnet.synsets(word):
-                for lemma in synset.lemmas():
-                    name = lemma.name().replace("_", " ")
-                    if name.lower() != word and name.lower() not in {w.lower() for w in words + extra}:
-                        extra.append(name)
-                        syn_found = True
-                        count += 1
-                        if count >= MAX_SYNONYMS_PER_WORD:
-                            break
-                if count >= MAX_SYNONYMS_PER_WORD:
-                    break
-        if syn_found:
+            for name in _synonyms(word):
+                if name.lower() not in present:
+                    extra.append(name)
+                    present.add(name.lower())
+                    count += 1
+                    if count >= MAX_SYNONYMS_PER_WORD:
+                        break
+        if extra:
             applied.append("synonyms")
         text = " ".join(words) + (" " + " ".join(extra) if extra else "")
     else:
