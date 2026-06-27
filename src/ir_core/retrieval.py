@@ -1,4 +1,5 @@
 from . import config, indexing, representations  # noqa: F401  (registers methods)
+from .preprocessing import preprocess
 
 _loaded = {}
 
@@ -15,6 +16,8 @@ def _get(dataset_id, method):
 
 
 def retrieve(query, method="bm25", dataset_id=config.DATASET_ID, top_k=config.TOP_K, params=None):
+    if not preprocess(query):  # empty / stopword-only query -> no results (all methods)
+        return []
     rep = _get(dataset_id, method)
     _apply_params(rep, params)
     return rep.search(query, top_k)

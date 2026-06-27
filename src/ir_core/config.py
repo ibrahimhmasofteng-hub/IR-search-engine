@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-DEV_DATASET = "beir/nfcorpus/test"
+DEV_DATASET = "beir/arguana"
 PROD_DATASET = "beir/quora/test"
 DATASET_ID = DEV_DATASET
 
-ALLOWED_DATASETS = {DEV_DATASET, PROD_DATASET}
+ALLOWED_DATASETS = {DEV_DATASET, PROD_DATASET, "beir/nfcorpus/test"}
 
 
 def validate_dataset(dataset_id: str) -> str:
@@ -42,8 +42,9 @@ HNSW_EF_CONSTRUCTION = 200
 HNSW_EF_SEARCH = 128
 
 # Clustering extra feature: group docs into N_CLUSTERS topics, search the
-# N_PROBE nearest clusters instead of the whole corpus.
-N_CLUSTERS = 50
-N_PROBE = 5
+# N_PROBE nearest clusters instead of the whole corpus. 12 = broad, explainable
+# topics for the demo (tune up for finer topics / more search-speed).
+N_CLUSTERS = 12
+N_PROBE = 2
 
 RANDOM_SEED = 42

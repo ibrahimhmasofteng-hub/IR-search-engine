@@ -203,6 +203,24 @@ def cluster_map(request: ClusterMapRequest):
     return {"points": rep.topic_map(request.sample)}
 
 
+class TopicsRequest(BaseModel):
+    dataset_id: str = config.DATASET_ID
+    query: str | None = None
+
+
+@app.post("/topics")
+def list_topics(request: TopicsRequest):
+    from ir_core import topics as topic_detection
+
+    config.validate_dataset(request.dataset_id)
+    try:
+        labels = topic_detection.topics(request.dataset_id)
+        detected = topic_detection.detect_topic(request.query, request.dataset_id) if request.query else None
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"topics": labels, "detected": detected}
+
+
 def _validate_method(method: str) -> None:
     if method not in ALL_METHODS:
         available = ", ".join(ALL_METHODS)

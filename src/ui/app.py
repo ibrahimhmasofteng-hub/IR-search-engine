@@ -35,7 +35,7 @@ with st.sidebar:
     use_spellcheck = st.checkbox("Spellcheck", value=False)
     use_history = st.checkbox("History weighting", value=False)
 
-tab_search, tab_eval, tab_clusters = st.tabs(["Search", "Evaluation", "Clusters"])
+tab_search, tab_eval, tab_clusters, tab_topics = st.tabs(["Search", "Evaluation", "Clusters", "Topics"])
 
 
 def _post(path, payload, timeout=120.0):
@@ -172,6 +172,25 @@ with tab_clusters:
             ax.set_ylabel("PC2")
             ax.set_title(f"{len(points)} docs, colored by topic cluster")
             st.pyplot(fig)
+        except httpx.HTTPStatusError as exc:
+            st.error(exc.response.text)
+        except httpx.HTTPError as exc:
+            st.error(str(exc))
+
+with tab_topics:
+    st.caption("Topics discovered by labeling each cluster with its distinctive words (c-TF-IDF). Needs the 'clustering' index.")
+    topic_query = st.text_input("Detect the topic of a query (optional)", "")
+    if st.button("Discover topics", type="primary"):
+        try:
+            payload = {"dataset_id": dataset_id}
+            if topic_query.strip():
+                payload["query"] = topic_query
+            data = _post("/topics", payload, timeout=600.0)
+            if data.get("detected"):
+                d = data["detected"]
+                st.info(f"Query topic → cluster #{d['cluster']}: **{d['topic']}**")
+            rows = [{"cluster": c, "topic": words} for c, words in sorted(data["topics"].items(), key=lambda kv: int(kv[0]))]
+            st.dataframe(rows, use_container_width=True, hide_index=True)
         except httpx.HTTPStatusError as exc:
             st.error(exc.response.text)
         except httpx.HTTPError as exc:
